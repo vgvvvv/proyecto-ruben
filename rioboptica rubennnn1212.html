@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MoneyTeen | Organiza tu dinero</title>
+<style>
+:root{
+  --bg:#f5f6fa;--card:#fff;--ink:#202638;--muted:#737b8c;
+  --red:#e84c5b;--red-soft:#fff0f1;--green:#159b68;--green-soft:#e9f8f1;
+  --purple:#6c63ff;--line:#e9ebf1;--shadow:0 12px 35px rgba(34,43,69,.07)
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{background:#fff;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.topbar{max-width:1120px;margin:auto;padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{font-weight:900;font-size:1.35rem;letter-spacing:-.7px}.brand span{color:var(--purple)}
+.brand small{display:block;color:var(--muted);font-size:.72rem;font-weight:600;letter-spacing:0}
+.pill{background:#f0efff;color:var(--purple);padding:8px 12px;border-radius:99px;font-size:.78rem;font-weight:800}
+main{max-width:1120px;margin:28px auto;padding:0 22px 50px}
+.welcome{display:flex;justify-content:space-between;align-items:end;gap:18px;margin-bottom:22px}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);margin:0 0 5px;letter-spacing:-1px}
+.sub{margin:0;color:var(--muted)}
+.date{color:var(--muted);font-size:.85rem;font-weight:650}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:19px;box-shadow:var(--shadow)}
+.stat-label{font-size:.82rem;color:var(--muted);font-weight:700}
+.stat-value{font-size:1.65rem;font-weight:900;margin:8px 0 3px;letter-spacing:-.7px}
+.stat-note{font-size:.75rem;color:var(--muted)}
+.green{color:var(--green)}.red{color:var(--red)}
+.section-title{font-size:1.1rem;margin:0 0 14px}
+.two-col{display:grid;grid-template-columns:1.05fr .95fr;gap:16px;margin-top:18px}
+.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:11px}
+.field{display:flex;flex-direction:column;gap:6px}
+.field.full{grid-column:1/-1}
+label{font-size:.78rem;font-weight:800;color:#555e70}
+input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:11px;background:#fff;color:var(--ink);outline:none}
+input:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 3px #6c63ff18}
+.actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+.btn{border:0;border-radius:11px;padding:11px 15px;font-weight:850}
+.btn-expense{background:var(--red);color:white}.btn-income{background:var(--green);color:white}
+.btn-soft{background:#f0efff;color:var(--purple)}
+.mom{display:flex;gap:15px;align-items:flex-start;background:linear-gradient(135deg,#fff8e9,#fff);border:1px solid #f4e4c4}
+.mom-face{width:62px;height:62px;border-radius:18px;background:#ffe4c5;display:grid;place-items:center;font-size:2rem;flex-shrink:0}
+.mom h3{margin:0 0 6px}.mom p{margin:0;color:#626779;line-height:1.5;font-size:.9rem}
+.tip-tag{display:inline-block;margin-top:10px;padding:5px 9px;border-radius:99px;background:#fff0d6;color:#976116;font-size:.7rem;font-weight:850}
+.filters{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.filters select{width:auto;min-width:145px;padding:9px}
+.period-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.period-btn{border:1px solid var(--line);background:#fff;color:var(--muted);border-radius:99px;padding:8px 13px;font-size:.8rem;font-weight:800}
+.period-btn.active{background:#f0efff;color:var(--purple);border-color:#d9d6ff}
+.period-total{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:.9rem}
+.period-total:last-child{border:0}
+.period-total strong{font-variant-numeric:tabular-nums}
+.list{display:flex;flex-direction:column;gap:9px}
+.item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--line);border-radius:12px}
+.item-left{display:flex;align-items:center;gap:10px;min-width:0}
+.item-icon{width:38px;height:38px;border-radius:12px;background:#f3f4f8;display:grid;place-items:center}
+.item-name{font-weight:800;font-size:.9rem;overflow-wrap:anywhere}
+.item-meta{font-size:.73rem;color:var(--muted);margin-top:3px}
+.item-right{text-align:right;white-space:nowrap;font-weight:900}
+.delete{border:0;background:transparent;color:#9aa1ae;font-size:1.1rem;padding:4px 7px}
+.empty{padding:22px;text-align:center;color:var(--muted);font-size:.88rem}
+.bar-wrap{margin-top:14px}
+.bar-label{display:flex;justify-content:space-between;font-size:.8rem;margin-bottom:6px}
+.bar{height:10px;background:#f0f1f5;border-radius:99px;overflow:hidden}
+.bar>span{display:block;height:100%;background:var(--red);border-radius:99px;width:0}
+.note{font-size:.76rem;color:var(--muted);line-height:1.5;margin:12px 0 0}
+footer{text-align:center;color:var(--muted);font-size:.75rem;padding:20px}
+@media(max-width:850px){.grid{grid-template-columns:repeat(2,1fr)}.two-col{grid-template-columns:1fr}}
+@media(max-width:520px){main{padding:0 14px 35px;margin-top:20px}.topbar{padding:14px}.welcome{align-items:flex-start;flex-direction:column}.grid{gap:9px}.card{padding:15px}.stat-value{font-size:1.35rem}.form-grid{grid-template-columns:1fr}.field.full{grid-column:auto}.pill{font-size:.68rem}}
+</style>
+</head>
+<body>
+<header>
+  <div class="topbar">
+    <div class="brand">💸 Money<span>Teen</span><small>Tu dinero, bajo control</small></div>
+    <div class="pill">⭐ Reto: ahorra un poquito</div>
+  </div>
+</header>
+
+<main>
+  <section class="welcome">
+    <div><h1>¡Hola! Vamos a organizar tus cuentas 👋</h1><p class="sub">Controla tus gastos, tus ingresos y tus ahorros.</p></div>
+    <div class="date" id="today"></div>
+  </section>
+
+  <section class="grid" aria-label="Resumen de dinero">
+    <article class="card"><div class="stat-label">💰 Saldo actual</div><div class="stat-value" id="balance">0,00 €</div><div class="stat-note">Ingresos menos gastos</div></article>
+    <article class="card"><div class="stat-label">📥 Ingresos totales</div><div class="stat-value green" id="income">0,00 €</div><div class="stat-note">Dinero que has recibido</div></article>
+    <article class="card"><div class="stat-label">🛍️ Gastos totales</div><div class="stat-value red" id="expense">0,00 €</div><div class="stat-note">Dinero que has gastado</div></article>
+    <article class="card"><div class="stat-label">🐷 Ahorro neto</div><div class="stat-value" id="saving">0,00 €</div><div class="stat-note">Tu balance acumulado</div></article>
+  </section>
+
+  <section class="two-col">
+    <article class="card">
+      <h2 class="section-title">➕ Añadir un movimiento</h2>
+      <form id="movementForm">
+        <div class="form-grid">
+          <div class="field full"><label for="description">¿En qué has gastado o qué ingreso has recibido?</label><input id="description" maxlength="60" placeholder="Ej. Merienda, paga, regalo..." required></div>
+          <div class="field"><label for="amount">Cantidad (€)</label><input id="amount" type="number" min="0.01" max="1000000" step="0.01" placeholder="Ej. 4.50" required></div>
+          <div class="field"><label for="category">Categoría</label><select id="category"><option>Comida</option><option>Transporte</option><option>Ocio</option><option>Ropa</option><option>Estudios</option><option>Regalo</option><option>Otros</option></select></div>
+          <div class="field full"><label for="date">Fecha</label><input id="date" type="date" required></div>
+        </div>
+        <div class="actions">
+          <button class="btn btn-expense" type="button" id="addExpense">🔴 Añadir gasto</button>
+          <button class="btn btn-income" type="button" id="addIncome">🟢 Añadir ingreso</button>
+        </div>
+      </form>
+      <p class="note">Los movimientos se guardan automáticamente en este navegador. Introduce cada compra para que se incluya en tus totales.</p>
+    </article>
+
+    <article class="card mom">
+      <div class="mom-face" aria-hidden="true">👩‍🦰</div>
+      <div><h3>El consejo de mamá</h3><p id="momMessage" aria-live="polite">¡Hola! Añade tus movimientos y te daré consejos para cuidar tu dinero. 💚</p><span class="tip-tag" id="momTag">CONSEJO DEL DÍA</span></div>
+    </article>
+  </section>
+
+  <section class="two-col">
+    <article class="card">
+      <h2 class="section-title">📊 Resumen por periodos</h2>
+      <div class="period-row">
+        <button class="period-btn active" data-period="week">Semanal</button>
+        <button class="period-btn" data-period="month">Mensual</button>
+        <button class="period-btn" data-period="year">Anual</button>
+      </div>
+      <div id="periodSummary"></div>
+      <div class="bar-wrap">
+        <div class="bar-label"><span>Gastos respecto a ingresos</span><strong id="ratio">0%</strong></div>
+        <div class="bar"><span id="ratioBar"></span></div>
+      </div>
+      <p class="note" id="periodNote">Se muestran los movimientos del periodo actual.</p>
+    </article>
+
+    <article class="card">
+      <h2 class="section-title">🧾 Últimos movimientos</h2>
+      <div class="filters">
+        <select id="filterType" aria-label="Filtrar por tipo"><option value="all">Todos</option><option value="expense">Solo gastos</option><option value="income">Solo ingresos</option></select>
+        <select id="filterCategory" aria-label="Filtrar por categoría"><option value="all">Todas las categorías</option><option>Comida</option><option>Transporte</option><option>Ocio</option><option>Ropa</option><option>Estudios</option><option>Regalo</option><option>Otros</option></select>
+      </div>
+      <div class="list" id="movementList"><div class="empty">Todavía no hay movimientos. ¡Añade el primero!</div></div>
+      <button class="btn btn-soft" id="clearAll" type="button" style="margin-top:12px">Borrar todos los movimientos</button>
+    </article>
+  </section>
+</main>
+<footer>MoneyTeen · Proyecto educativo de Programación y Robótica · Tus datos se guardan solo en este navegador.</footer>
+
+<script>
+/* MoneyTeen: gestión sencilla de ingresos y gastos con almacenamiento local. */
+const STORAGE_KEY = "moneyteen_movements_v1";
+let movements = loadMovements();
+let selectedPeriod = "week";
+
+const $ = id => document.getElementById(id);
+const money = value => new Intl.NumberFormat("es-ES",{style:"currency",currency:"EUR"}).format(value);
+const localDateString = date => {
+  const d = new Date(date.getTime() - date.getTimezoneOffset()*60000);
+  return d.toISOString().slice(0,10);
+};
+
+function loadMovements(){
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    return Array.isArray(saved) ? saved : [];
+  } catch(error) {
+    return [];
+  }
+}
+function saveMovements(){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(movements));
+}
+function addMovement(type){
+  const description = $("description").value.trim();
+  const amount = Number($("amount").value);
+  const date = $("date").value;
+  if(!description || !Number.isFinite(amount) || amount <= 0 || !date){
+    alert("Completa la descripción, una cantidad válida y la fecha.");
+    return;
+  }
+  movements.push({
+    id: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()+Math.random())),
+    description, amount, date, category:$("category").value, type
+  });
+  saveMovements();
+  $("movementForm").reset();
+  $("date").value = localDateString(new Date());
+  render();
+}
+function totals(items){
+  return items.reduce((sum,m)=>{
+    if(m.type==="income") sum.income += m.amount;
+    else sum.expense += m.amount;
+    return sum;
+  },{income:0,expense:0});
+}
+function startOfWeek(date){
+  const d = new Date(date.getFullYear(),date.getMonth(),date.getDate());
+  const day = (d.getDay()+6)%7;
+  d.setDate(d.getDate()-day);
+  return d;
+}
+function inCurrentPeriod(dateString,period){
+  const d = new Date(dateString+"T12:00:00");
+  const now = new Date();
+  if(period==="year") return d.getFullYear()===now.getFullYear();
+  if(period==="month") return d.getFullYear()===now.getFullYear() && d.getMonth()===now.getMonth();
+  const start = startOfWeek(now);
+  const end = new Date(start); end.setDate(end.getDate()+7);
+  return d>=start && d<end;
+}
+function renderStats(){
+  const {income,expense}=totals(movements);
+  const balance=income-expense;
+  $("balance").textContent=money(balance);
+  $("balance").className="stat-value "+(balance<0?"red":"green");
+  $("income").textContent=money(income);
+  $("expense").textContent=money(expense);
+  $("saving").textContent=money(balance);
+  $("saving").className="stat-value "+(balance<0?"red":"green");
+}
+function renderPeriod(){
+  const items=movements.filter(m=>inCurrentPeriod(m.date,selectedPeriod));
+  const {income,expense}=totals(items);
+  const balance=income-expense;
+  const labels={week:"Esta semana",month:"Este mes",year:"Este año"};
+  $("periodSummary").innerHTML=`
+    <div class="period-total"><span>📥 Ingresos</span><strong class="green">${money(income)}</strong></div>
+    <div class="period-total"><span>🛍️ Gastos</span><strong class="red">${money(expense)}</strong></div>
+    <div class="period-total"><span>🐷 Balance del periodo</span><strong class="${balance<0?"red":"green"}">${money(balance)}</strong></div>`;
+  const ratio=income>0?Math.min(100,Math.round(expense/income*100)):(expense>0?100:0);
+  $("ratio").textContent=ratio+"%";
+  $("ratioBar").style.width=ratio+"%";
+  $("periodNote").textContent=labels[selectedPeriod]+": "+items.length+" movimiento(s). La semana se cuenta de lunes a domingo.";
+}
+function renderList(){
+  const type=$("filterType").value;
+  const category=$("filterCategory").value;
+  const items=movements.filter(m=>(type==="all"||m.type===type)&&(category==="all"||m.category===category))
+    .sort((a,b)=>b.date.localeCompare(a.date));
+  if(!items.length){
+    $("movementList").innerHTML='<div class="empty">No hay movimientos con este filtro.</div>';
+    return;
+  }
+  $("movementList").innerHTML=items.map(m=>`
+    <div class="item">
+      <div class="item-left">
+        <div class="item-icon">${m.type==="income"?"📥":"🛍️"}</div>
+        <div><div class="item-name">${escapeHTML(m.description)}</div><div class="item-meta">${escapeHTML(m.category)} · ${formatDate(m.date)}</div></div>
+      </div>
+      <div class="item-right ${m.type==="income"?"green":"red"}">${m.type==="income"?"+":"−"}${money(m.amount)}
+        <button class="delete" type="button" data-delete="${m.id}" aria-label="Eliminar movimiento">×</button>
+      </div>
+    </div>`).join("");
+}
+function escapeHTML(text){
+  return String(text).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"}[char]));
+}
+function formatDate(date){
+  return new Date(date+"T12:00:00").toLocaleDateString("es-ES",{day:"2-digit",month:"short",year:"numeric"});
+}
+function renderMom(){
+  const {income,expense}=totals(movements);
+  const balance=income-expense;
+  const current=movements.filter(m=>inCurrentPeriod(m.date,"month"));
+  const monthTotals=totals(current);
+  let message,tag;
+  if(!movements.length){
+    message="¡Hola! Apunta tus gastos e ingresos y te ayudaré a organizarte. Un pequeño ahorro cada semana puede marcar la diferencia. 💚";
+    tag="CONSEJO DEL DÍA";
+  }else if(balance<0){
+    message="¡Un momento! Has gastado más dinero del que has ingresado. Antes de comprar algo, piensa si realmente lo necesitas. Prepara un pequeño presupuesto para la próxima semana. ❤️";
+    tag="¡TOCA ORGANIZARSE!";
+  }else if(monthTotals.income>0 && monthTotals.expense/monthTotals.income>=0.8){
+    message="¡Ojo con los gastos! Ya has utilizado una buena parte de los ingresos de este mes. Intenta reservar algo para más adelante y compara precios antes de comprar. 🧡";
+    tag="AVISO DE MAMÁ";
+  }else if(balance>0 && income>0){
+    message="¡Muy bien! Tu saldo es positivo. Estás consiguiendo guardar parte de tu dinero. Ponte una meta de ahorro pequeña y realista. ¡Sigue así! 💚";
+    tag="¡BUEN TRABAJO!";
+  }else{
+    message="Vas registrando tus movimientos. Recuerda separar primero una cantidad para ahorrar y después planificar lo que puedes gastar. ¡Tú puedes! 💜";
+    tag="CONSEJO DE ORGANIZACIÓN";
+  }
+  $("momMessage").textContent=message;
+  $("momTag").textContent=tag;
+}
+function render(){
+  renderStats();renderPeriod();renderList();renderMom();
+}
+$("addExpense").addEventListener("click",()=>addMovement("expense"));
+$("addIncome").addEventListener("click",()=>addMovement("income"));
+$("filterType").addEventListener("change",renderList);
+$("filterCategory").addEventListener("change",renderList);
+$("movementList").addEventListener("click",event=>{
+  const button=event.target.closest("[data-delete]");
+  if(!button)return;
+  movements=movements.filter(m=>m.id!==button.dataset.delete);
+  saveMovements();render();
+});
+$("clearAll").addEventListener("click",()=>{
+  if(!movements.length)return;
+  if(confirm("¿Seguro que quieres borrar todos los movimientos? Esta acción no se puede deshacer.")){
+    movements=[];saveMovements();render();
+  }
+});
+document.querySelectorAll("[data-period]").forEach(button=>{
+  button.addEventListener("click",()=>{
+    selectedPeriod=button.dataset.period;
+    document.querySelectorAll("[data-period]").forEach(b=>b.classList.toggle("active",b===button));
+    renderPeriod();
+  });
+});
+$("today").textContent=new Date().toLocaleDateString("es-ES",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+$("date").value=localDateString(new Date());
+render();
+</script>
+</body>
+</html>
